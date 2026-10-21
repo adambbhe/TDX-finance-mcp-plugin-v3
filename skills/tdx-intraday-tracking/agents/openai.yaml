@@ -1,0 +1,7 @@
+interface:
+  display_name: TDX Intraday Tracking
+  short_description: 单只A股盘中/收盘跟踪：实时盘口、5分钟分时结构、MA/MACD/KDJ与OBV海峡四象限、T+1资金流向、关键位与情景应对。
+  default_prompt: 使用 $tdx-intraday-tracking，通过 tdx_quotes/tdx_kline/tdx_api_data 获取指定个股的实时盘口、日K与5分钟分时、资金流向，运行 indicators.mjs 计算技术指标与OBV海峡象限，输出带数据时点、关键位和情景应对的盘中跟踪分析。
+
+policy:
+  allow_implicit_invocation: true

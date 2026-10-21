@@ -1,6 +1,6 @@
 # TDX Finance MCP Plugin v3 — 测试报告
 
-- 生成时间: 2026-10-12T03:24:39.738Z
+- 生成时间: 2026-10-12T15:44:20.041Z
 - 测试标的: 000001  | Token: TDX-971f51…
 - 工具: 6/6 可用 | F10: 26/32 可用 | 技能: ✅42 🟡2 ❌0
 
@@ -8,49 +8,49 @@
 
 | 工具 | 状态 | 错误码/说明 | 耗时 |
 |---|---|---|---|
-| tdx_quotes | ✅ |  | 219ms |
-| tdx_kline | ✅ |  | 92ms |
-| tdx_lookup_stock | ✅ |  | 211ms |
-| tdx_screener | ✅ |  | 225ms |
-| tdx_indicator_select | ✅ |  | 1259ms |
-| tdx_api_data | ✅ |  | 124ms |
+| tdx_quotes | ✅ |  | 163ms |
+| tdx_kline | ✅ |  | 201ms |
+| tdx_lookup_stock | ✅ |  | 375ms |
+| tdx_screener | ✅ |  | 241ms |
+| tdx_indicator_select | ✅ |  | 1292ms |
+| tdx_api_data | ✅ |  | 159ms |
 
 ## 2. F10 探测矩阵（规范配对）
 
 | entry\|fixedTag | 状态 | 说明 | 耗时 |
 |---|---|---|---|
-| tdxf10_gg_comreq|jglhb | ✅ | 接口可达但空数据(0行) | 117ms |
-| tdxf10_gg_fhrz_fh|fh | ❌ ERR | 未注册(E|-7202) | 106ms |
-| tdxf10_gg_fhrz|fhlszs_gxl | ✅ |  | 204ms |
-| tdxf10_gg_fhrz|fhpm_pxrzb | ✅ |  | 118ms |
-| tdxf10_gg_fhrz|pxmz | ✅ |  | 88ms |
-| tdxf10_gg_gbjg|gbjg | ✅ |  | 110ms |
-| tdxf10_gg_gbjg|xslt | ✅ |  | 101ms |
-| tdxf10_gg_gdyjcgmx|gdjc | ❌ ERR | 业务错误(ErrorCode=-1005) | 108ms |
-| tdxf10_gg_gdyjcgmx|gdjcmxrq | ❌ ERR | 业务错误(ErrorCode=-1005) | 93ms |
-| tdxf10_gg_gdyj|cgbd | ✅ |  | 104ms |
-| tdxf10_gg_gdyj|gdrs | ✅ |  | 88ms |
-| tdxf10_gg_gdyj|jgcg | ✅ |  | 128ms |
-| tdxf10_gg_gdyj|jgcgqk | ✅ |  | 124ms |
-| tdxf10_gg_gdyj|ltgd | ✅ |  | 131ms |
-| tdxf10_gg_gsgk|0 | ✅ |  | 90ms |
-| tdxf10_gg_gsgk|20 | ✅ |  | 107ms |
-| tdxf10_gg_gsgk|4 | ✅ |  | 86ms |
-| tdxf10_gg_gsgk|5 | ✅ |  | 111ms |
-| tdxf10_gg_iyds|yxsbxx | ❌ ERR | 未注册(E|-7202) | 87ms |
-| tdxf10_gg_jyds|dzjy | ✅ |  | 111ms |
-| tdxf10_gg_jyds|rzrq | ✅ |  | 105ms |
-| tdxf10_gg_jyds|zjlx | ✅ |  | 84ms |
-| tdxf10_gg_jyds|ztfx | ✅ | 接口可达但空数据(0行) | 81ms |
-| tdxf10_gg_rdtc|sjcd | ✅ |  | 112ms |
-| tdxf10_gg_rdtc|zttzbkz | ✅ |  | 88ms |
-| tdxf10_gg_rdtc|zttzztk | ✅ |  | 101ms |
-| tdxf10_gg_sj|fh_sj | ❌ ERR | 业务错误(ErrorCode=-1005) | 91ms |
-| tdxf10_gg_sj|qhgp | ❌ ERR | 业务错误(ErrorCode=-1005) | 146ms |
-| tdxf10_gg_ybpj|yjyg | ✅ |  | 106ms |
-| tdxf10_gg_ybpj|yzyq | ✅ |  | 91ms |
-| tdxf10_gg_zlcc|bszj | ✅ |  | 113ms |
-| tdxf10_gg_zxts|gsgy | ✅ |  | 91ms |
+| tdxf10_gg_comreq|jglhb | ✅ | 接口可达但空数据(0行) | 123ms |
+| tdxf10_gg_fhrz_fh|fh | ❌ ERR | 未注册(E|-7202) | 209ms |
+| tdxf10_gg_fhrz|fhlszs_gxl | ✅ |  | 1287ms |
+| tdxf10_gg_fhrz|fhpm_pxrzb | ✅ |  | 281ms |
+| tdxf10_gg_fhrz|pxmz | ✅ |  | 211ms |
+| tdxf10_gg_gbjg|gbjg | ✅ |  | 178ms |
+| tdxf10_gg_gbjg|xslt | ✅ |  | 191ms |
+| tdxf10_gg_gdyjcgmx|gdjc | ❌ ERR | 业务错误(ErrorCode=-1005) | 384ms |
+| tdxf10_gg_gdyjcgmx|gdjcmxrq | ❌ ERR | 业务错误(ErrorCode=-1005) | 142ms |
+| tdxf10_gg_gdyj|cgbd | ✅ |  | 168ms |
+| tdxf10_gg_gdyj|gdrs | ✅ |  | 227ms |
+| tdxf10_gg_gdyj|jgcg | ✅ |  | 120ms |
+| tdxf10_gg_gdyj|jgcgqk | ✅ |  | 95ms |
+| tdxf10_gg_gdyj|ltgd | ✅ |  | 157ms |
+| tdxf10_gg_gsgk|0 | ✅ |  | 170ms |
+| tdxf10_gg_gsgk|20 | ✅ |  | 139ms |
+| tdxf10_gg_gsgk|4 | ✅ |  | 126ms |
+| tdxf10_gg_gsgk|5 | ✅ |  | 115ms |
+| tdxf10_gg_iyds|yxsbxx | ❌ ERR | 未注册(E|-7202) | 153ms |
+| tdxf10_gg_jyds|dzjy | ✅ |  | 131ms |
+| tdxf10_gg_jyds|rzrq | ✅ |  | 201ms |
+| tdxf10_gg_jyds|zjlx | ✅ |  | 154ms |
+| tdxf10_gg_jyds|ztfx | ✅ | 接口可达但空数据(0行) | 170ms |
+| tdxf10_gg_rdtc|sjcd | ✅ |  | 146ms |
+| tdxf10_gg_rdtc|zttzbkz | ✅ |  | 104ms |
+| tdxf10_gg_rdtc|zttzztk | ✅ |  | 117ms |
+| tdxf10_gg_sj|fh_sj | ❌ ERR | 业务错误(ErrorCode=-1005) | 144ms |
+| tdxf10_gg_sj|qhgp | ❌ ERR | 业务错误(ErrorCode=-1005) | 226ms |
+| tdxf10_gg_ybpj|yjyg | ✅ |  | 302ms |
+| tdxf10_gg_ybpj|yzyq | ✅ |  | 337ms |
+| tdxf10_gg_zlcc|bszj | ✅ |  | 268ms |
+| tdxf10_gg_zxts|gsgy | ✅ |  | 239ms |
 
 ## 3. 技能可用性
 

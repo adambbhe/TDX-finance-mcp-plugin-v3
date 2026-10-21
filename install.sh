@@ -1,13 +1,13 @@
 #!/bin/bash
 
 # TDX Finance MCP Plugin - Linux/Mac Installation Script
-# 通达信金融数据服务MCP插件安装脚本（含45个专业投资技能）
+# 通达信金融数据服务MCP插件安装脚本（含46个专业投资技能）
 
 set -e
 
 echo "=========================================="
 echo "  TDX Finance MCP Plugin Installer"
-echo "  通达信金融数据服务MCP插件 + 45个技能"
+echo "  通达信金融数据服务MCP插件 + 46个技能"
 echo "=========================================="
 echo ""
 
@@ -138,7 +138,7 @@ install_skills() {
     local plugin_dir="$2"
 
     echo ""
-    print_info "📚 安装 TDX 专业投资技能 (45个)..."
+    print_info "📚 安装 TDX 专业投资技能 (46个)..."
 
     SKILLS_SRC="$plugin_dir/skills"
     if [ ! -d "$SKILLS_SRC" ]; then
@@ -283,7 +283,7 @@ show_next_steps() {
     echo ""
     print_success "已安装："
     echo "  🔧 9 个数据工具 (tdx_api_data, tdx_quotes, tdx_kline...)"
-    echo "  📚 45 个专业投资技能 (A股分析、财务研究、龙虎榜...)"
+    echo "  📚 46 个专业投资技能 (A股分析、财务研究、龙虎榜...)"
     echo ""
     echo "📋 后续步骤："
     echo ""

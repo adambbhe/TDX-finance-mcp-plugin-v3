@@ -2,6 +2,26 @@
 
 本文件记录 TDX Finance MCP Plugin 的版本变更。
 
+## [3.4.0] — 2026-10-16 · 新增单股盘中跟踪分析技能
+
+### 新增（Added）
+
+- **新增 `tdx-intraday-tracking`（单股盘中跟踪分析）技能**：面向单只个股的盘中/收盘连续跟踪，区别于批量自选股技能（`tdx-obv-zxg-analysis`）。技能目录含 `SKILL.md`（六步分析框架）、`agents/openai.yaml` 与 `scripts/indicators.mjs`，技能总数 45 → **46**。
+  - 数据层：`tdx_quotes`（hasHQInfo/ExtInfo/ProInfo/CalcInfo/bspNum=5 盘口五档）+ `tdx_kline`（日K period=4 指标、5分钟 period=0 分时结构）+ `tdx_api_data`（zjlx 资金流，明确 T+1 口径，当日实时资金以 ProInfo.InOut 为准）。
+  - 指标脚本 `scripts/indicators.mjs`（Node ESM，无外部依赖）：兼容 `tdx_kline` 原始 MCP 文本信封与纯 JSON 输入，输出 MA5/10/20/60、均线排列、MACD(12,26,9)、KDJ(9,3,3)、OBV 及 OBV20/OBV60 净变化（海峡体系口径：有符号成交量求和，非累计 OBV 均线）、60 日均量与量比、四象限（头等马/黑马/谨慎/回避）。
+  - 脚本以中国铝业（601600）90 根真实日 K 验证通过（MA5=8.898/MA60=9.393、DIF=-0.1641、K=47.97、回避象限，与会话盘中手算一致）。
+- 同步注册与计数：`openclaw.plugin.json`（supportedSkills 字母序插入、skillsCount=46、版本 3.4.0）、`package.json`、`SKILLS.md`（行情与市场分析 8 → 9 个，全表重编号 1-46，提示词与关键词）、`README.md`、`install.ps1`/`install.sh`、拓扑图（mermaid/svg）、`test/run-tests.mjs` 注释、`test/README.md`。测试框架动态枚举 skills 目录，逻辑无需修改。
+- **MCP stdio 服务器适配器 `mcp-stdio.mjs`**：零依赖把 6 个工具以标准 MCP（stdio JSON-RPC）暴露给任意宿主（Trae / Claude Desktop / Cursor 等），已在 Trae MCP 面板实机接入验证（initialize / tools list / 真实调用全通）。内置三重兼容处理：TypeBox Union 根节点补 `type:"object"`；>32KB 的 `tdx_api_data` schema 紧凑化（保留完整路由字典 description，参数校验由 execute 自带校验兜底）；序列化失败降级为 isError 结果，绝不丢响应。stderr 输出逐请求 trace 便于宿主排障。
+- **881 系行业指数三级映射表**（`references/industry-index-881.md` / `.json`）：一级 30 · 二级 127 · 三级 310，合计 467 条，结构化格式 `{code, name, level, parent}`；作为行业级路由（`skef10_hy_zxdt_hyzysj` 行业重要事件等）`industryCode` 参数的名称↔代码权威解析来源。`MCP-data-manifest.md` 新增「行业指数代码映射」章节，数据字典行业事件行同步标注。
+
+### 修正（Fixed · 追加）
+
+- **`test/probe-f10.mjs` 分类器与 run-tests.mjs 对齐**：删除 7 条对响应全文的裸正则 ERR_MARKERS（含无数字边界的 `/need login|401/i`——数据载荷中浮点子串会误判为「需登录」），改为结构化分层判定（`ok:false`→传输层、`ErrorCode≠0`→业务错误、成功载荷按行数判 OK/空数据）。重跑 73 条路由：**69 OK / 4 错误**，旧报告 13 处「需登录(401)」误判注记全部清除，`test/f10-catalog-report.*` 重新生成。
+- **剩余 4 错误定性（6 只跨市场个股交叉验证）**：`tdxf9_ag_cwsj_yjyj`、`tdxf10_gg_fhrz_fh|fh`、`tdxf10_gg_iyds|yxsbxx`、`TdxShareCW.skef10_hy_zxdt_hyzysj`（别名）均为服务端 **HTTP 503**（同一 TQLEX 端点，全标的失败且重试不恢复，属服务端按日启停）；`TdxSharePCCW.skef10_hy_zxdt_hyzysj` 主名对照 3/3 正常，使用以主名为准。
+- **`MCP-data-manifest.md` 计数勘误**：估值研报分类补录 `yjyg`（业绩预告）路由行，路由总数 72 → 73（工具总览/第三节/小计三处同步），与 `test/f10-routes.mjs` 快照一致。
+
+---
+
 ## [3.3.1] — 2026-10-12 · 移除一进二打板技能
 
 ### 移除（Removed）

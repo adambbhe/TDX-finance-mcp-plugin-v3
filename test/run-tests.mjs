@@ -8,7 +8,7 @@
  *  3) Phase B：扫描 ../skills/<skill>/SKILL.md，提取工具名、F10 entry 与 fixedTag。
  *               每个 fixedTag 按【全局最高频共现的 entry】配对，消除就近配对的 -1005 噪声。
  *  4) Phase C：对去重后的 (entry,fixedTag) 组合逐一探测（通过 tdx_api_data）。
- *  5) Phase D：把 45 个技能映射到“可用/部分可用/不可用”，输出 JSON + Markdown 报告。
+ *  5) Phase D：把 46 个技能映射到“可用/部分可用/不可用”，输出 JSON + Markdown 报告。
  *
  * 用法：
  *   set  TDX_API_KEY=你的token   (Windows:  $env:TDX_API_KEY="...")
@@ -199,7 +199,7 @@ function buildCanonical(scan) {
   }
 
   // ---------- Phase D ----------
-  console.log("\n---- Phase D: 45 个技能可用性 ----");
+  console.log("\n---- Phase D: 46 个技能可用性 ----");
   const entryOk = (entry, ft) => {
     const key = entry + "|" + ft;
     if (report.f10[key]) return report.f10[key].ok;

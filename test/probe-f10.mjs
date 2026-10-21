@@ -30,21 +30,32 @@ const FULL_ONLY = argv.includes("--full-only");
 const TOKEN = process.env.TDX_API_KEY || process.env.TDX_API_TOKEN || "";
 if (!TOKEN) { console.error("❌ 请先设置环境变量 TDX_API_KEY=<你的TDX token>"); process.exit(1); }
 
-const ERR_MARKERS = [
-  { re: /E\|-7201/, tag: "未注册(E|-7201)" },
-  { re: /E\|-7202/, tag: "未注册(E|-7202)" },
-  { re: /-1005/, tag: "参数错误(-1005)" },
-  { re: /need login|401/i, tag: "需登录(401)" },
-  { re: /S1404\d/, tag: "服务错误(S1404x)" },
-  { re: /\b503\b/, tag: "服务不可用(503)" },
-  { re: /"ErrorId"\s*:\s*"?(?!0)/, tag: "ErrorId!=0" },
-];
+// 结构化分层判定（对齐 run-tests.mjs 2026-10-12 修正）：
+// 错误只在结构化字段上判定（ok:false / ErrorCode!=0）；
+// 数据载荷中的 "401"/"-1005" 等数字子串（如浮点 4.814011）属于数据内容，绝不做文本匹配
 function classify(text) {
   if (!text || !text.trim()) return { status: "EMPTY", note: "空响应" };
-  for (const m of ERR_MARKERS) if (m.re.test(text)) return { status: "ERR", note: m.tag };
-  // 请求失败标记
+  let data = null;
+  try {
+    const j = JSON.parse(text);
+    data = j && typeof j === "object" ? (j.data ?? j) : null;
+  } catch { /* 非 JSON，走文本兜底 */ }
+  if (data) {
+    if (data.ok === false)
+      return { status: "ERR", note: "传输错误: " + String(data.error || "").slice(0, 60) };
+    if (typeof data.ErrorCode === "number" && data.ErrorCode !== 0)
+      return { status: "ERR", note: ("业务错误(E|" + data.ErrorCode + ") " + String(data.ErrorMsg || "")).trim().slice(0, 80) };
+    // 成功载荷：统计行数，空数据单列
+    let n = 0;
+    for (const rs of data.ResultSets || []) {
+      if (Array.isArray(rs?.Rows)) n += rs.Rows.length;
+      else if (Array.isArray(rs)) n += rs.length;
+    }
+    return n > 0 ? { status: "OK", note: n + " 行" } : { status: "EMPTY", note: "ErrorCode=0 空数据" };
+  }
+  // 非 JSON 文本兜底：仅识别明确的请求失败标记，不做数字子串匹配
   if (/请求失败/.test(text) && !/请求成功/.test(text)) return { status: "ERR", note: "请求失败" };
-  return { status: "OK", note: "" };
+  return text.length > 200 ? { status: "OK", note: "非标准文本" } : { status: "EMPTY", note: "短响应" };
 }
 function extractText(res) {
   try {

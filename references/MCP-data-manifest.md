@@ -1,8 +1,8 @@
 # TDX Finance MCP · 数据服务总表单
 
-> 完整梳理插件对外的数据连接：服务器 → 工具（接口）→ 分类 → Entry → 判别参数（fixedTag 等）→ 数据内容。配套：`references/MCP-data-topology.svg`（拓扑图）、`MCP-data-manifest.xlsx`（多 sheet 表格）、`references/F10-catalog.md`（F10 明细）。
+> 完整梳理插件对外的数据连接：服务器 → 工具（接口）→ 分类 → Entry → 判别参数（fixedTag 等）→ 数据内容。配套：`references/MCP-data-topology.svg`（拓扑图）、`MCP-data-manifest.xlsx`（多 sheet 表格）、`references/F10-catalog.md`（F10 明细）、`references/industry-index-881.md/.json`（881 系行业指数三级映射表，行业级路由 industryCode 解析用）。
 
-- 插件版本：3.3.1　|　工具数：6　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
+- 插件版本：3.4.0　|　工具数：6　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
 - 鉴权：HTTP header `token`（配置 `tdxApiToken`，回退环境变量 `TDX_API_KEY`）
 
 ## 一、服务器（数据连接）
@@ -20,12 +20,12 @@
 | `tdx_kline` | S1 | `TdxShare.PBFXT` | 行情 market-data | `{Head, StkInfo…}` | K线历史（日/周/月/分钟），用于走势与回测（T+1/T+2/T+3 结果回补） |
 | `tdx_screener` | S1 | `JNLPSE:wendaQuery` | 选股 screening | `{Params/自然语言}` | 自然语言智能选股（如「今日涨停且早盘封板」），返回命中股列表 |
 | `tdx_indicator_select` | S1 | `NLPSE:InfoSelectV2` | 选股 indicator | `{Params 指标条件}` | 结构化金融指标条件筛选/查询 |
-| `tdx_api_data` | S1 | 29 个 F10 entry（见第三节） | 基本面 core | `{Params:[…]}` | F10 全量基本面：公司/股本股东/财务/估值/分红/交易资金/题材行业板块，共 72 条数据路由 |
+| `tdx_api_data` | S1 | 29 个 F10 entry（见第三节） | 基本面 core | `{Params:[…]}` | F10 全量基本面：公司/股本股东/财务/估值/分红/交易资金/题材行业板块，共 73 条数据路由 |
 | `tdx_lookup_stock` | S2 | RAG retrieve | 工具 utility | `{query, …}` | 代码检索：把「宁德时代」解析成 300750 + 市场号 |
 
 ## 三、tdx_api_data · F10 数据路由（分类 / Entry / fixedTag / 数据内容）
 
-共 72 条，按 7 大分类。判别参数：`fixedTag`（多数）/`queryKey`/`branch`/`queryType`。覆盖 `full`=命中即强校验，`partial`=仅覆盖列出值。
+共 73 条，按 7 大分类。判别参数：`fixedTag`（多数）/`queryKey`/`branch`/`queryType`。覆盖 `full`=命中即强校验，`partial`=仅覆盖列出值。
 
 | 分类 | 上游 Entry | 判别参数 | 数据内容 | 覆盖 |
 |---|---|---|---|---|
@@ -72,6 +72,7 @@
 | 财务报表 | `TdxShareCW.ph_agf10_jyfx` | fixedTag=00202 | 主营构成 | full |
 | 财务报表 | `TdxSharePCCW.tdxf9_ag_cwsj_yjyj` | (无判别) | 业绩预警/预告 | full |
 | 估值研报 | `TdxSharePCCW.tdxf10_gg_ybpj` | fixedTag=yzyq | 研报评级一致预期 | full |
+| 估值研报 | `TdxSharePCCW.tdxf10_gg_ybpj` | fixedTag=yjyg | 业绩预告（原始透传） | full |
 | 估值研报 | `TdxShareCW.ph_agf10_hypm` | queryKey=00102 | 行业财务排名 | partial |
 | 估值研报 | `TdxShareCW.ph_agf10_hypm` | queryKey=00105 | 行业估值排名 | partial |
 | 估值研报 | `TdxShareCW.ph_agf10_gzfx` | (无判别) | 估值历史 | full |
@@ -110,13 +111,23 @@
 | 股本股东 | 17 |
 | 交易资金 | 10 |
 | 财务报表 | 8 |
-| 估值研报 | 4 |
+| 估值研报 | 5 |
 | 分红融资 | 13 |
 | 题材行业板块 | 13 |
-| **合计** | **72** |
+| **合计** | **73** |
 
-## 四、备注
+## 四、行业指数代码映射（881 系）
+
+行业级路由（`skef10_hy_zxdt_hyzysj` 行业重要事件等）的 `industryCode` 参数使用通达信 **881 系行业指数代码**（如 881430=酒店、881318=电子）。名称↔代码解析使用随插件发布的映射表：
+
+| 文件 | 内容 |
+|---|---|
+| `references/industry-index-881.md` | 三级分层原文（一级 30 · 二级 127 · 三级 310，合计 467） |
+| `references/industry-index-881.json` | 结构化数据：`industries[]`（code/name/level/parent），机器可用 |
+
+## 五、备注
 
 - Entry 一律作为 URL Query 传递（`?Entry=…`），不放在 JSON body；body 为 `{Head,…}`（行情/K线）或 `{Params:[…]}`（api_data）。
 - `TdxShareCW.skef10_hy_zxdt_hyzysj` 与 `TdxSharePCCW.skef10_hy_zxdt_hyzysj` 为「行业重要事件」的两种前缀写法；另有无前缀别名 `tdxf10_gg_sj`（=`TdxSharePCCW.tdxf10_gg_sj`），本表不重复计。
+- `skef10_hy_zxdt_hyzysj` 的 `industryCode` 取 881 系行业指数代码，名称↔代码见 `references/industry-index-881.md/.json`（881101=防水材料、885xxx 系不在此表）。
 - 逐条连通性核验：`node test/probe-f10.mjs`（需 `TDX_API_KEY`），生成 `test/f10-catalog-report.md`。

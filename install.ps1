@@ -1,5 +1,5 @@
 # TDX Finance MCP Plugin - Windows PowerShell Installation Script
-# 通达信金融数据服务MCP插件安装程序（含45个专业投资技能）
+# 通达信金融数据服务MCP插件安装程序（含46个专业投资技能）
 
 param(
     [switch]$Local,
@@ -21,7 +21,7 @@ function Write-ErrorCustom($message) { Write-Host "[ERROR] $message" -Foreground
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor White
 Write-Host "  TDX Finance MCP Plugin Installer" -ForegroundColor White
-Write-Host "  工具 + 45个技能 一键安装" -ForegroundColor White
+Write-Host "  工具 + 46个技能 一键安装" -ForegroundColor White
 Write-Host "==========================================" -ForegroundColor White
 Write-Host ""
 
@@ -301,7 +301,7 @@ function Show-NextSteps {
 
     Write-Success "已安装："
     Write-Host "  🔧 9 个数据工具 (tdx_api_data, tdx_quotes, tdx_kline...)"
-    Write-Host "  📚 45 个专业投资技能 (A股分析、财务研究、龙虎榜...)"
+    Write-Host "  📚 46 个专业投资技能 (A股分析、财务研究、龙虎榜...)"
     Write-Host ""
 
     Write-Host "📋 后续步骤：" -ForegroundColor White

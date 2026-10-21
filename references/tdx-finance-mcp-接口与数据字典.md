@@ -231,7 +231,7 @@
 | 热点题材-事件驱动 | `tdxf10_gg_rdtc` | fixedTag=sjcd |
 | 热点题材-信息面概览 | `tdxf10_gg_rdtc` | fixedTag=xxmmg |
 | 行业产业链 | `cfg_tk_gethy` | （无判别） |
-| 行业重要事件 | `skef10_hy_zxdt_hyzysj` | （无判别；PCCW/CW 两种前缀等价） |
+| 行业重要事件 | `skef10_hy_zxdt_hyzysj` | （无判别；PCCW/CW 两种前缀等价；`industryCode` 用 881 系行业指数代码，名称↔代码映射见 `industry-index-881.md/.json`） |
 | 板块基础资料 | `skef10_bk_cpbd_jczl` | branch=001 |
 | 板块详解 | `skef10_bk_cpbd_jczl` | branch=002 |
 | 板块阶段涨幅 | `skef10_bk_cpbd_jczl` | branch=003 |
