@@ -25,7 +25,7 @@ import { createInterface } from "node:readline";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const SERVER_VERSION = "3.3.1";
+const SERVER_VERSION = "3.4.1";
 const __dir = dirname(fileURLToPath(import.meta.url));
 
 // ---- stderr logger (stdout 是协议通道，禁止污染) ----

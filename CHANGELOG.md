@@ -2,6 +2,31 @@
 
 本文件记录 TDX Finance MCP Plugin 的版本变更。
 
+## [3.4.2] — 2026-10-24 · quotes/kline 数字传参健壮性修复
+
+### 修复（Fixed）
+
+- **`tdx_quotes` / `tdx_kline` 必填参数数字类型崩溃**：LLM 客户端常把纯数字的 `code`/`setcode` 传成 number（如 `setcode: 0` 而非 `"0"`），原实现 `params.setcode?.trim()` 对 number 直接抛 `TypeError: params.setcode?.trim is not a function`（isError 返回）。两处 execute 入口现在先把 `code`/`setcode` 规范化为 `String()` 再校验（[index.js](index.js) `executeTdxQuotesTool` / `executeTdxKlineTool`）。实测：`setcode: 0`（number）调用恢复正常，字符串传参回归无影响；其余 5 处 `?.trim()` 调用点（`query`/`message`/`fixedTag`）传数字概率极低且已有 `?.` 空值防护，按最小修改原则不动。
+
+## [3.4.1] — 2026-10-24 · 新增 tdx_index_list + tdx_industry_list 固化清单工具（本地工作区改动，未提交 git）
+
+### 新增（Added）
+
+- **移植两个本地通道技能进插件（skills/ 46→48）**：
+  - `tdx-yijinerb-daban`（一进二量化打板，源 Claude Code 技能 daban-yijinerb）：SKILL.md + DATA-SCHEMA.md + RUNBOOK.md + references/ + scripts/（剔除硬编码旧路径的一次性脚本 _backfill_xlsx/_compare_v332）；脚本相对自身目录取路径，冒烟 = 评分回归 60/60 通过。
+  - `tdx-obv-ma-strategy`（OBV+MA 量价共振策略，源 obv-ma-strategy）：SKILL.md + references/ + scripts/；冒烟 = 插件位置直跑 `--codes 600519.SH --json` 出数正常。
+  - 两技能均为本地 tqcenter 通道（需终端启动），与插件云端工具互补；SKILLS.md 技能索引与 manifest（skillsCount=48、tools=8、v3.4.1）同步更新。
+- **两个移植技能改造出云端通道（可脱离本地终端给任意 agent 使用）**：
+  - `tdx-obv-ma-strategy`：`obv_ma_scan.py --channel cloud`——PBFXT 日K 本地复算 OBV/MAOBV/MA（与 Volume 同源自算，量纲自动对齐，无需 --sector）；`--codes`/`--codes-file` 可用，`--universe` 仍需 local（云端无股票池接口）。茅台对拍：amt20_yi 43.43/bias20 4.22/obv_pos 95.6 与本地一致。
+  - `tdx-yijinerb-daban`：新增 `run_modeA_cloud.py`——涨停池/封板明细/原生涨停原因走 screener 路由（JNLPSE:wendaQuery，字段比本地 ZDT 全：首封时间/开板次数/封成比/板型/几天几板），首板验证 PBFXT，封流比分母 PBHQInfo 流通市值（比例法），默认剔 ST/20cm/连板；三件套同构 modeB 可读。实测 2026-10-23：84 条 → 53 只（剔 ST 2），湘佳 96 分（封流比 7.22%/封成比 276.1 与本地一致），首封时间/开板次数/原生原因全齐（当日本地 ZDT 缺失时显著更优）。市场环境为简化口径（仅涨停/跌停家数），完整 regime 需本地版。
+  - token 解析：环境变量 TDX_API_TOKEN/TDX_API_KEY → 向上 7 级查找 .mcp.json。
+- **新工具 `tdx_industry_list`**：返回通达信行业板块目录 **503 个**（研究行业一级 30 / 二级 128 / 三级 345，固化自终端 market=16/17/18，2026-10-24 快照），字段 `code/setcode/name/exchange/level`，支持 `level`（1/2/3/all）与 `search`（名称子串）过滤。全部 881xxx.SH；云端 quotes/kline 对 881 行业指数取数已验证支持（881002 实测）。
+  - 实现：`index.js` 内联 `INDUSTRY_LIST` 数组 + schema + execute，注册为第 8 个 STATIC_TOOL。
+- **新工具 `tdx_index_list`**：返回固化在插件内的主要指数清单 **100 个**（来源：通达信终端"主要指数"模块 market=9，2026-10-24 快照），字段 `code/setcode/name/exchange/group`，支持 `group` 分组过滤（宽基规模50/创业系13/科创系10/风格10/红利4/策略加权2/区域3/本地特色8）。
+  - 用途：无本地终端/行情会话环境下，配合 `tdx_quotes`/`tdx_kline` 按 code+setcode 逐只取数，实现主要指数数据全云端获取。
+  - 实现：`index.js` 内联 `MAJOR_INDICES` 数组 + `TdxIndexListToolSchema` + `executeTdxIndexListTool`，注册为第 7 个 STATIC_TOOL；mcp-stdio 桥接自动枚举，无需改动。
+  - 配套：工作区 `index_snapshot_cloud.py` 直连 TQLEX 后端（PBHQInfo + PBFXT）批量生成云端快照 CSV，与本地 tqcenter 版 100/100 对拍零偏差（收盘差 ≤0.0004）。
+
 ## [3.4.0] — 2026-10-16 · 新增单股盘中跟踪分析技能
 
 ### 新增（Added）

@@ -1,16 +1,22 @@
 %% TDX Finance MCP 数据拓扑（源图，可在支持 Mermaid 的工具渲染）
 flowchart TD
-  A["Agent / OpenClaw<br/>46 技能"] --> P["MCP 插件 tdx-finance-mcp v3.4.0<br/>6 工具 · header token"]
+  A["Agent / OpenClaw<br/>48 技能"] --> P["MCP 插件 tdx-finance-mcp v3.4.2<br/>8 工具（6 联网 + 2 固化清单）· header token"]
 
   P --> S1
   P --> S2
+  P --> ST
+
+  subgraph ST["ST · 本地固化清单（无网络请求，2026-10-24 快照）"]
+    IL["tdx_index_list<br/>主要指数 ·100（group 过滤）"]
+    ID["tdx_industry_list<br/>行业板块目录 ·503<br/>一级 30 / 二级 128 / 三级 345"]
+  end
 
   subgraph S1["S1 · 主数据服务  tdxhub.icfqs.com:7615/TQLEX  (Entry 走 URL Query)"]
     Q["tdx_quotes<br/>TdxShare.PBHQInfo · 实时行情"]
     K["tdx_kline<br/>TdxShare.PBFXT · K线历史"]
     SC["tdx_screener<br/>JNLPSE:wendaQuery · 自然语言选股"]
     IN["tdx_indicator_select<br/>NLPSE:InfoSelectV2 · 指标选股"]
-    AD["tdx_api_data<br/>{Params:[…]} · 29 entry / 72 路由"]
+    AD["tdx_api_data<br/>{Params:[…]} · 29 entry / 73 路由"]
     AD --> C1["公司资料 ·7"]
     AD --> C2["股本股东 ·17"]
     AD --> C3["财务报表 ·8"]
@@ -23,3 +29,8 @@ flowchart TD
   subgraph S2["S2 · RAG 检索服务  ai.icfqs.com:8965"]
     LK["tdx_lookup_stock<br/>/v1/rag-entity-retrieve · 代码检索"]
   end
+
+  IL -. 取数配套 .-> Q
+  IL -. 取数配套 .-> K
+  ID -. 取数配套 .-> Q
+  ID -. 取数配套 .-> K

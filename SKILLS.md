@@ -1,8 +1,8 @@
 # TDX Finance MCP Plugin — 技能清单 (Skills Reference)
 
 > **来源**: 基于 TdxClaw 官方 `tdx-skills-desc.json` (v2026.4.28)  
-> **技能总数**: 46 个  
-> **配套工具**: 6 个 (`tdx_api_data`, `tdx_quotes`, `tdx_kline`, `tdx_lookup_stock`, `tdx_screener`, `tdx_indicator_select`)
+> **技能总数**: 48 个  
+> **配套工具**: 8 个 (`tdx_api_data`, `tdx_quotes`, `tdx_kline`, `tdx_lookup_stock`, `tdx_screener`, `tdx_indicator_select`, `tdx_index_list`, `tdx_industry_list`)
 
 ---
 
@@ -542,3 +542,16 @@
 ---
 
 *文档版本: v2026.4.28 | 数据来源: TdxClaw tdx-skills-desc.json*
+
+---
+
+## tdx-yijinerb-daban — 一进二量化打板（本地 tqcenter 通道）
+
+- **触发**: 用户提到 一进二 / 首板进二板 / 昨日涨停今天打 / 连板打板 / 盘后选监测股 / 次日重点监测 / 首板池
+- **通道**: 本地通达信终端（tqcenter 直连，脚本 `scripts/run_modeA.py` / `run_modeB.py` / `backtest.py`），需终端已启动、`TDX_TQ_PATH` 指向 tqcenter 插件
+- **模式A 盘后**: B007 全A涨停 → 日K验证首板 → 封板质量/题材身位评分 → 次日监测池；**模式B 竞价**: 9:25-9:29 窗口逐只竞价定夺，市场闸门（盘后跌停≥8 或 池均高开≤1.3%）自动停做
+
+## tdx-obv-ma-strategy — OBV+MA 量价共振策略（本地 tqcenter 通道）
+
+- **触发**: 用户要用 OBV/能量潮/量价关系配合均线做分析选股，找「量价共振」「量价背离」「放量突破」的票，或对个股做量价体检、买卖点与止损位
+- **通道**: 本地通达信终端（tqcenter 直连，脚本 `scripts/obv_ma_scan.py`，`--universe 5` 全A / `--codes` 个股 / `--sector` 板块指数），四维打分四象限，选股一律带 `--min-amount 1` 流动性门槛

@@ -2,7 +2,7 @@
 
 > 完整梳理插件对外的数据连接：服务器 → 工具（接口）→ 分类 → Entry → 判别参数（fixedTag 等）→ 数据内容。配套：`references/MCP-data-topology.svg`（拓扑图）、`MCP-data-manifest.xlsx`（多 sheet 表格）、`references/F10-catalog.md`（F10 明细）、`references/industry-index-881.md/.json`（881 系行业指数三级映射表，行业级路由 industryCode 解析用）。
 
-- 插件版本：3.4.0　|　工具数：6　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
+- 插件版本：3.4.2　|　工具数：8（6 联网 + 2 本地固化清单）　|　服务器：2　|　F10 数据路由：73（29 个上游 entry）
 - 鉴权：HTTP header `token`（配置 `tdxApiToken`，回退环境变量 `TDX_API_KEY`）
 
 ## 一、服务器（数据连接）
@@ -12,7 +12,7 @@
 | S1 | TDX 主数据服务 | `http://tdxhub.icfqs.com:7615/TQLEX` | HTTP POST，`Entry` 走 URL Query | tdx_quotes / tdx_kline / tdx_screener / tdx_indicator_select / tdx_api_data | 行情、K线、选股、F10 基本面统一网关 |
 | S2 | TDX RAG 检索服务 | `https://ai.icfqs.com:8965/v1/rag-entity-retrieve` | HTTPS POST | tdx_lookup_stock | 股票/指数/基金 代码↔名称语义检索 |
 
-## 二、工具总览（6 个接口）
+## 二、工具总览（8 个接口：6 联网 + 2 本地固化清单）
 
 | 工具 | 服务器 | Entry | 分类 | 请求体 | 数据内容 |
 |---|---|---|---|---|---|
@@ -22,6 +22,8 @@
 | `tdx_indicator_select` | S1 | `NLPSE:InfoSelectV2` | 选股 indicator | `{Params 指标条件}` | 结构化金融指标条件筛选/查询 |
 | `tdx_api_data` | S1 | 29 个 F10 entry（见第三节） | 基本面 core | `{Params:[…]}` | F10 全量基本面：公司/股本股东/财务/估值/分红/交易资金/题材行业板块，共 73 条数据路由 |
 | `tdx_lookup_stock` | S2 | RAG retrieve | 工具 utility | `{query, …}` | 代码检索：把「宁德时代」解析成 300750 + 市场号 |
+| `tdx_index_list` | 本地内置 | —（无网络请求） | 清单 static | `{group?}` | 主要指数固化清单 100 个（2026-10-24 快照）：code/setcode/name/exchange/group，支持 group 分组过滤；配合 quotes/kline 实现主要指数全云端取数 |
+| `tdx_industry_list` | 本地内置 | —（无网络请求） | 清单 static | `{level?, search?}` | 行业板块目录固化清单 503 个（一级 30 / 二级 128 / 三级 345，2026-10-24 快照）：code/setcode/name/exchange/level，支持 level 与名称子串过滤 |
 
 ## 三、tdx_api_data · F10 数据路由（分类 / Entry / fixedTag / 数据内容）
 
